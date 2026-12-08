@@ -1,0 +1,6 @@
+NAME                          READY   STATUS    RESTARTS   AGE    IP            NODE   NOMINATED NODE   READINESS GATES
+coordinator-8cd67d4cf-jz5nt   1/1     Running   0          33m    10.42.0.112   kl4    <none>           <none>
+mosquitto-774bcd47d8-cgzz7    1/1     Running   0          2m8s   10.42.0.117   kl4    <none>           <none>
+sensor-1-77bfcb64c5-xhltg     1/1     Running   0          33m    10.42.0.109   kl4    <none>           <none>
+sensor-2-d49ddccf5-d6kll      1/1     Running   0          74s    10.42.0.118   kl4    <none>           <none>
+sensor-3-576bd88c8-4668c      1/1     Running   0          33m    10.42.0.111   kl4    <none>           <none>

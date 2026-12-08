@@ -1,0 +1,59 @@
+{"ts": 1796752571.227, "level": "WARN", "agent": "sensor-1", "event": "mqtt_disconnected", "rc": "Unspecified error"}
+{"ts": 1796752582.301, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796752627.701, "level": "INFO", "agent": "sensor-1", "event": "anomaly_start", "episode_start_ts": 1796752627.3, "temp_c": 36.62}
+{"ts": 1796752627.701, "level": "INFO", "agent": "sensor-1", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 0.4}
+{"ts": 1796752642.501, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796752643.311, "level": "INFO", "agent": "sensor-1", "event": "mqtt_connected", "host": "mosquitto"}
+{"ts": 1796752645.012, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 280}
+{"ts": 1796752645.108, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 0.5, "cmd_seq": 281}
+{"ts": 1796752688.501, "level": "INFO", "agent": "sensor-1", "event": "anomaly_start", "episode_start_ts": 1796752687.3, "temp_c": 37.72}
+{"ts": 1796752688.501, "level": "INFO", "agent": "sensor-1", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 1.2}
+{"ts": 1796752688.547, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 287}
+{"ts": 1796752693.706, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 288}
+{"ts": 1796752698.706, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 289}
+{"ts": 1796752702.301, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796752702.319, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 0.5, "cmd_seq": 291}
+{"ts": 1796752748.501, "level": "INFO", "agent": "sensor-1", "event": "anomaly_start", "episode_start_ts": 1796752747.3, "temp_c": 36.85}
+{"ts": 1796752748.501, "level": "INFO", "agent": "sensor-1", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 1.2}
+{"ts": 1796752748.506, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 295}
+{"ts": 1796752753.706, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 296}
+{"ts": 1796752756.982, "level": "WARN", "agent": "sensor-1", "event": "mqtt_disconnected", "rc": "Unspecified error"}
+{"ts": 1796752762.301, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796752808.901, "level": "INFO", "agent": "sensor-1", "event": "anomaly_start", "episode_start_ts": 1796752807.3, "temp_c": 37.01}
+{"ts": 1796752808.901, "level": "INFO", "agent": "sensor-1", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 1.6}
+{"ts": 1796752822.501, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796752829.06, "level": "INFO", "agent": "sensor-1", "event": "mqtt_connected", "host": "mosquitto"}
+{"ts": 1796752830.728, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 0.5, "cmd_seq": 300}
+{"ts": 1796752868.501, "level": "INFO", "agent": "sensor-1", "event": "anomaly_start", "episode_start_ts": 1796752867.3, "temp_c": 36.89}
+{"ts": 1796752868.501, "level": "INFO", "agent": "sensor-1", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 1.2}
+{"ts": 1796752868.524, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 304}
+{"ts": 1796752873.508, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 305}
+{"ts": 1796752878.508, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 306}
+{"ts": 1796752882.301, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796752882.308, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 0.5, "cmd_seq": 308}
+{"ts": 1796752928.501, "level": "INFO", "agent": "sensor-1", "event": "anomaly_start", "episode_start_ts": 1796752927.3, "temp_c": 36.73}
+{"ts": 1796752928.501, "level": "INFO", "agent": "sensor-1", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 1.2}
+{"ts": 1796752928.506, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 312}
+{"ts": 1796752933.535, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 313}
+{"ts": 1796752938.537, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 315}
+{"ts": 1796752941.91, "level": "WARN", "agent": "sensor-1", "event": "mqtt_disconnected", "rc": "Unspecified error"}
+{"ts": 1796752942.301, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796752987.701, "level": "INFO", "agent": "sensor-1", "event": "anomaly_start", "episode_start_ts": 1796752987.3, "temp_c": 36.68}
+{"ts": 1796752987.701, "level": "INFO", "agent": "sensor-1", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 0.4}
+{"ts": 1796753002.501, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796753013.974, "level": "INFO", "agent": "sensor-1", "event": "mqtt_connected", "host": "mosquitto"}
+{"ts": 1796753015.986, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 0.5, "cmd_seq": 317}
+{"ts": 1796753048.501, "level": "INFO", "agent": "sensor-1", "event": "anomaly_start", "episode_start_ts": 1796753047.3, "temp_c": 37.47}
+{"ts": 1796753048.501, "level": "INFO", "agent": "sensor-1", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 1.2}
+{"ts": 1796753048.507, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 322}
+{"ts": 1796753053.704, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 323}
+{"ts": 1796753058.726, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 324}
+{"ts": 1796753062.301, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796753062.309, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 0.5, "cmd_seq": 326}
+{"ts": 1796753108.501, "level": "INFO", "agent": "sensor-1", "event": "anomaly_start", "episode_start_ts": 1796753107.3, "temp_c": 37.49}
+{"ts": 1796753108.501, "level": "INFO", "agent": "sensor-1", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 1.2}
+{"ts": 1796753108.506, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 330}
+{"ts": 1796753113.519, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 331}
+{"ts": 1796753118.532, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 332}
+{"ts": 1796753122.301, "level": "INFO", "agent": "sensor-1", "event": "anomaly_end", "raised": true, "success": true}
+{"ts": 1796753122.348, "level": "INFO", "agent": "sensor-1", "event": "cmd_applied", "rate_hz": 0.5, "cmd_seq": 334}

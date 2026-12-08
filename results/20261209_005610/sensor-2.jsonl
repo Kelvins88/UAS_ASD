@@ -1,0 +1,5 @@
+{"ts": 1796753076.255, "level": "INFO", "agent": "sensor-2", "event": "sensor_start", "default_rate": 0.5}
+{"ts": 1796753076.356, "level": "INFO", "agent": "sensor-2", "event": "mqtt_connected", "host": "mosquitto"}
+{"ts": 1796753124.256, "level": "INFO", "agent": "sensor-2", "event": "anomaly_start", "episode_start_ts": 1796753123.255, "temp_c": 37.29}
+{"ts": 1796753124.256, "level": "INFO", "agent": "sensor-2", "event": "rate_raised", "mechanism": "local_boost", "rate_hz": 2.5, "delay_s": 1.0}
+{"ts": 1796753124.261, "level": "INFO", "agent": "sensor-2", "event": "cmd_applied", "rate_hz": 5.0, "cmd_seq": 335}
