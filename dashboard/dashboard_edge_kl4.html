@@ -198,10 +198,14 @@ function connect(){
   S.group=$("fGroup").value.trim()||"kl4";S.thr=parseFloat($("fThr").value)||35;
   try{localStorage.setItem("edgeDash",JSON.stringify({host:host,port:port,user:$("fUser").value,group:S.group,thr:S.thr}))}catch(e){}
   $("grpLabel").textContent="Kelompok "+S.group;
+  // tutup klien lama agar tidak ada 2 koneksi paralel
+  if(S.client){var old=S.client;S.client=null;try{old.removeAllListeners();old.end(true)}catch(e){}}
+  S.connected=false;S.brokerDownAt=null;S.everConnected=false;
   setPill("Menghubungkan","warn");
-  var c=mqtt.connect("ws://"+host+":"+port,{username:$("fUser").value,password:$("fPass").value,clientId:"dash-"+Math.random().toString(16).slice(2,8),reconnectPeriod:1000,connectTimeout:4000,keepalive:5,clean:true});
+  var c=mqtt.connect("ws://"+host+":"+port,{username:$("fUser").value,password:$("fPass").value,clientId:"dash-"+Math.random().toString(16).slice(2,8),reconnectPeriod:1000,connectTimeout:10000,keepalive:5,clean:true});
   S.client=c;
   c.on("connect",function(){
+    if(S.client!==c)return;
     var now=Date.now();
     if(S.brokerDownAt){var s=(now-S.brokerDownAt)/1000;S.outages.push(s);log("ok","broker","Broker kembali setelah "+fmt(s,1)+" detik, penghitung seq di-reset");S.brokerDownAt=null}
     else log("ok","dashboard","Terhubung ke broker");
@@ -210,13 +214,19 @@ function connect(){
     setPill("Terhubung","ok");$("cfg").hidden=true;$("btnConn").hidden=false;
     c.subscribe("edge/#",{qos:0});
   });
-  c.on("message",handle);
+  c.on("message",function(t,p){if(S.client===c)handle(t,p)});
   c.on("close",function(){
+    if(S.client!==c)return;
     if(S.connected){S.connected=false;S.brokerDownAt=Date.now();log("error","broker","Koneksi ke broker terputus")}
-    if(S.client===c&&!S.manual)setPill(S.everConnected?"Mencoba menyambung ulang":"Menghubungkan","warn");
+    if(!S.manual)setPill(S.everConnected?"Mencoba menyambung ulang":"Menghubungkan","warn");
   });
-  c.on("error",function(e){log("error","dashboard",String(e&&e.message||e));if(!S.everConnected)setPill("Gagal: "+String(e&&e.message||e),"bad")});
+  c.on("error",function(e){
+    if(S.client!==c)return;
+    log("error","dashboard",String(e&&e.message||e));
+    if(!S.everConnected)setPill("Gagal: "+String(e&&e.message||e),"bad");
+  });
 }
+
 function disconnect(){
   S.manual=true;if(S.client){S.client.end(true);S.client=null}
   S.connected=false;S.brokerDownAt=null;S.everConnected=false;
@@ -319,7 +329,7 @@ $("btnMet").onclick=function(){
    ["latensi_sampel",S.lats.length],["broker_mati_kali",S.outages.length],["broker_mati_detik",S.outages.map(function(m){return fmt(m,1)}).join(" ")]];
   download("metrik_"+stamp()+".csv",csv(rows));
 };
-$("cfgForm").onsubmit=function(e){e.preventDefault();S.manual=false;connect()};
+$("cfgForm").onsubmit=function(e){e.preventDefault();if(S.client&&!S.connected&&!S.everConnected)return;S.manual=false;connect()};
 $("btnConn").onclick=disconnect;
 try{var sv=JSON.parse(localStorage.getItem("edgeDash")||"null");if(sv){$("fHost").value=sv.host||"localhost";$("fPort").value=sv.port||"31901";$("fUser").value=sv.user||"monitor";$("fGroup").value=sv.group||"kl4";$("fThr").value=sv.thr||35}}catch(e){}
 var q=new URLSearchParams(location.search);if(q.get("host"))$("fHost").value=q.get("host");
