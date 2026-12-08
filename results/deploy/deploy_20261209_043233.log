@@ -1,0 +1,256 @@
+2026-12-09T04:32:33+07:00
+
+$ kubectl version
+Client Version: v1.36.4+k3s1
+Kustomize Version: v5.8.1
+Server Version: v1.36.4+k3s1
+
+$ kubectl get nodes -o wide
+NAME   STATUS   ROLES           AGE   VERSION        INTERNAL-IP    EXTERNAL-IP   OS-IMAGE                       KERNEL-VERSION               CONTAINER-RUNTIME
+kl4    Ready    control-plane   76d   v1.36.4+k3s1   10.43.73.192   <none>        Debian GNU/Linux 13 (trixie)   6.18.50+rpt-rpi-v8 (arm64)   containerd://2.3.4-k3s1.36
+
+$ docker build -t edge-agent:1.5 app/
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 296B 0.0s done
+#1 DONE 0.1s
+
+#2 [internal] load metadata for docker.io/library/python:3.12.7-slim
+#2 DONE 3.4s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/python:3.12.7-slim@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
+#5 resolve docker.io/library/python:3.12.7-slim@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d
+#5 resolve docker.io/library/python:3.12.7-slim@sha256:60d9996b6a8a3689d36db740b49f4327be3be09a21122bd02fb8895abb38b50d 0.2s done
+#5 DONE 0.2s
+
+#4 [internal] load build context
+#4 transferring context: 65B done
+#4 DONE 0.0s
+
+#6 [2/6] WORKDIR /app
+#6 CACHED
+
+#7 [3/6] COPY requirements.txt .
+#7 CACHED
+
+#8 [4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [5/6] COPY agent.py .
+#9 CACHED
+
+#10 [6/6] RUN useradd -u 10001 -m agent
+#10 CACHED
+
+#11 exporting to image
+#11 exporting layers 0.0s done
+#11 exporting manifest sha256:19d509ce12677b7983bdff09a872d57feedfa1b3c586b752fe8222d0af1fc529 done
+#11 exporting config sha256:d01ad8f4a411a9dd088b0d7f410ffef761bc7d8d6578e96731f5f5698709a0db 0.0s done
+#11 exporting attestation manifest sha256:5666e960f314fcb3f26377db6bfa83d9c03f9152f86f9fe74be241a8b992b827 0.1s done
+#11 exporting manifest list sha256:181eb23cab3dcf320f5424846724c3160707d9e678c2daaaf161f043e3381c7c 0.1s done
+#11 naming to docker.io/library/edge-agent:1.5 done
+#11 unpacking to docker.io/library/edge-agent:1.5 0.1s done
+#11 DONE 0.6s
+docker.io/library/edge agent:1.5        	saved	
+application/vnd.oci.image.index.v1+json sha256:181eb23cab3dcf320f5424846724c3160707d9e678c2daaaf161f043e3381c7c
+Importing	elapsed: 11.7s	total:   0.0 B	(0.0 B/s)	
+
+$ kubectl apply -f k8s/namespace.yaml
+Warning: resource namespaces/kl4 is missing the kubectl.kubernetes.io/last-applied-configuration annotation which is required by kubectl apply. kubectl apply should only be used on resources created declaratively by either kubectl create --save-config or kubectl apply. The missing annotation will be patched automatically.
+namespace/kl4 configured
+
+$ kubectl apply -f k8s/mosquitto-config.yaml -f k8s/mosquitto.yaml
+configmap/mosquitto-config unchanged
+deployment.apps/mosquitto unchanged
+service/mosquitto unchanged
+service/mosquitto-ext unchanged
+service/mosquitto-ws unchanged
+
+$ kubectl apply -f k8s/agent-config.yaml -f k8s/agents.yaml
+configmap/agent-config unchanged
+deployment.apps/sensor-1 unchanged
+deployment.apps/sensor-2 unchanged
+deployment.apps/sensor-3 unchanged
+deployment.apps/coordinator unchanged
+service/agents-health unchanged
+
+$ kubectl rollout restart deploy/sensor-1 deploy/sensor-2 deploy/sensor-3 deploy/coordinator -n kl4
+deployment.apps/sensor-1 restarted
+deployment.apps/sensor-2 restarted
+deployment.apps/sensor-3 restarted
+deployment.apps/coordinator restarted
+
+$ kubectl rollout status deploy/mosquitto -n kl4 --timeout=180s
+deployment "mosquitto" successfully rolled out
+
+$ kubectl rollout status deploy/sensor-1 -n kl4 --timeout=180s
+Waiting for deployment "sensor-1" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "sensor-1" rollout to finish: 1 old replicas are pending termination...
+deployment "sensor-1" successfully rolled out
+
+$ kubectl rollout status deploy/sensor-2 -n kl4 --timeout=180s
+Waiting for deployment "sensor-2" rollout to finish: 1 old replicas are pending termination...
+Waiting for deployment "sensor-2" rollout to finish: 1 old replicas are pending termination...
+deployment "sensor-2" successfully rolled out
+
+$ kubectl rollout status deploy/sensor-3 -n kl4 --timeout=180s
+deployment "sensor-3" successfully rolled out
+
+$ kubectl rollout status deploy/coordinator -n kl4 --timeout=180s
+deployment "coordinator" successfully rolled out
+
+$ kubectl get deploy,pods,svc,configmap -n kl4 -o wide
+NAME                          READY   UP-TO-DATE   AVAILABLE   AGE   CONTAINERS   IMAGES                     SELECTOR
+deployment.apps/coordinator   1/1     1            1           28d   agent        edge-agent:1.5             app=coordinator
+deployment.apps/mosquitto     1/1     1            1           34d   mosquitto    eclipse-mosquitto:2.0.18   app=mosquitto
+deployment.apps/sensor-1      1/1     1            1           28d   agent        edge-agent:1.5             app=sensor-1
+deployment.apps/sensor-2      1/1     1            1           28d   agent        edge-agent:1.5             app=sensor-2
+deployment.apps/sensor-3      1/1     1            1           28d   agent        edge-agent:1.5             app=sensor-3
+
+NAME                               READY   STATUS        RESTARTS       AGE     IP            NODE   NOMINATED NODE   READINESS GATES
+pod/coordinator-54f4d74c95-8hw67   1/1     Terminating   0              55m     10.42.0.195   kl4    <none>           <none>
+pod/coordinator-84d875dd84-hlzn6   1/1     Running       0              20s     10.42.0.200   kl4    <none>           <none>
+pod/mosquitto-774bcd47d8-cgzz7     1/1     Running       1 (118m ago)   3h30m   10.42.0.130   kl4    <none>           <none>
+pod/sensor-1-c9c85f5b4-xxchm       1/1     Running       0              20s     10.42.0.199   kl4    <none>           <none>
+pod/sensor-2-57dc4fcfb-qppkz       1/1     Running       0              20s     10.42.0.197   kl4    <none>           <none>
+pod/sensor-2-6c548fd8c9-vb9gx      1/1     Terminating   0              55m     10.42.0.196   kl4    <none>           <none>
+pod/sensor-3-5f649b446d-7bjq5      1/1     Running       0              20s     10.42.0.198   kl4    <none>           <none>
+
+NAME                    TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)          AGE   SELECTOR
+service/agents-health   ClusterIP   10.43.10.171   <none>        8080/TCP         28d   part-of=edge-agents
+service/mosquitto       ClusterIP   10.43.137.13   <none>        1883/TCP         34d   app=mosquitto
+service/mosquitto-ext   NodePort    10.43.33.168   <none>        1883:31883/TCP   34d   app=mosquitto
+service/mosquitto-ws    NodePort    10.43.15.125   <none>        9001:31901/TCP   28d   app=mosquitto
+
+NAME                         DATA   AGE
+configmap/agent-config       8      28d
+configmap/kube-root-ca.crt   1      34d
+configmap/mosquitto-config   2      34d
+
+$ kubectl get events -n kl4 --sort-by=.lastTimestamp
+LAST SEEN   TYPE      REASON              OBJECT                              MESSAGE
+55m         Normal    Scheduled           pod/sensor-2-6c548fd8c9-vb9gx       Successfully assigned kl4/sensor-2-6c548fd8c9-vb9gx to kl4
+55m         Normal    Scheduled           pod/sensor-1-65b9ffbb9f-jq2fk       Successfully assigned kl4/sensor-1-65b9ffbb9f-jq2fk to kl4
+21s         Normal    Scheduled           pod/sensor-1-c9c85f5b4-xxchm        Successfully assigned kl4/sensor-1-c9c85f5b4-xxchm to kl4
+55m         Normal    Scheduled           pod/coordinator-54f4d74c95-8hw67    Successfully assigned kl4/coordinator-54f4d74c95-8hw67 to kl4
+59m         Normal    Scheduled           pod/sensor-2-5667bb6d78-ft5hw       Successfully assigned kl4/sensor-2-5667bb6d78-ft5hw to kl4
+59m         Normal    Scheduled           pod/sensor-3-9f656cbc8-jn59t        Successfully assigned kl4/sensor-3-9f656cbc8-jn59t to kl4
+21s         Normal    Scheduled           pod/coordinator-84d875dd84-hlzn6    Successfully assigned kl4/coordinator-84d875dd84-hlzn6 to kl4
+59m         Normal    Scheduled           pod/sensor-1-7bf885654b-jl7hx       Successfully assigned kl4/sensor-1-7bf885654b-jl7hx to kl4
+21s         Normal    Scheduled           pod/sensor-2-57dc4fcfb-qppkz        Successfully assigned kl4/sensor-2-57dc4fcfb-qppkz to kl4
+55m         Normal    Scheduled           pod/coordinator-84866686cf-79lrm    Successfully assigned kl4/coordinator-84866686cf-79lrm to kl4
+55m         Normal    Scheduled           pod/sensor-3-696f64b7c5-gvzcw       Successfully assigned kl4/sensor-3-696f64b7c5-gvzcw to kl4
+21s         Normal    Scheduled           pod/sensor-3-5f649b446d-7bjq5       Successfully assigned kl4/sensor-3-5f649b446d-7bjq5 to kl4
+59m         Normal    SuccessfulDelete    replicaset/coordinator-84866686cf   Deleted pod: coordinator-84866686cf-gq5q5
+59m         Normal    SuccessfulCreate    replicaset/sensor-1-7bf885654b      Created pod: sensor-1-7bf885654b-jl7hx
+59m         Normal    SuccessfulCreate    replicaset/sensor-2-5667bb6d78      Created pod: sensor-2-5667bb6d78-ft5hw
+59m         Normal    Killing             pod/coordinator-84866686cf-gq5q5    Stopping container agent
+59m         Normal    SuccessfulCreate    replicaset/sensor-3-9f656cbc8       Created pod: sensor-3-9f656cbc8-jn59t
+59m         Normal    Pulled              pod/sensor-1-7bf885654b-jl7hx       Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+59m         Normal    Created             pod/sensor-2-5667bb6d78-ft5hw       Container created
+59m         Normal    Started             pod/sensor-2-5667bb6d78-ft5hw       Container started
+59m         Normal    Pulled              pod/sensor-2-5667bb6d78-ft5hw       Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+59m         Normal    Pulled              pod/sensor-3-9f656cbc8-jn59t        Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+59m         Normal    Started             pod/sensor-3-9f656cbc8-jn59t        Container started
+59m         Normal    Created             pod/sensor-3-9f656cbc8-jn59t        Container created
+59m         Normal    Started             pod/sensor-1-7bf885654b-jl7hx       Container started
+59m         Normal    Created             pod/sensor-1-7bf885654b-jl7hx       Container created
+59m         Warning   Unhealthy           pod/sensor-3-7dbcf7cf75-8rj9m       Readiness probe failed: HTTP probe failed with statuscode: 503
+59m         Warning   Unhealthy           pod/sensor-1-5976f5ddf9-l9mwm       Readiness probe failed: HTTP probe failed with statuscode: 503
+59m         Normal    SuccessfulDelete    replicaset/sensor-3-7dbcf7cf75      Deleted pod: sensor-3-7dbcf7cf75-8rj9m
+59m         Normal    Killing             pod/sensor-1-5976f5ddf9-l9mwm       Stopping container agent
+59m         Normal    SuccessfulDelete    replicaset/sensor-1-5976f5ddf9      Deleted pod: sensor-1-5976f5ddf9-l9mwm
+59m         Normal    Killing             pod/sensor-3-7dbcf7cf75-8rj9m       Stopping container agent
+59m         Warning   Unhealthy           pod/sensor-2-55bdc47c87-58jxw       Readiness probe failed: HTTP probe failed with statuscode: 503
+59m         Normal    Killing             pod/sensor-2-55bdc47c87-58jxw       Stopping container agent
+59m         Normal    SuccessfulDelete    replicaset/sensor-2-55bdc47c87      Deleted pod: sensor-2-55bdc47c87-58jxw
+58m         Warning   Unhealthy           pod/sensor-2-55bdc47c87-58jxw       Readiness probe failed: Get "http://10.42.0.188:8080/readyz": dial tcp 10.42.0.188:8080: connect: connection refused
+55m         Normal    SuccessfulCreate    replicaset/coordinator-84866686cf   Created pod: coordinator-84866686cf-79lrm
+55m         Normal    SuccessfulCreate    replicaset/sensor-2-6c548fd8c9      Created pod: sensor-2-6c548fd8c9-vb9gx
+55m         Normal    SuccessfulCreate    replicaset/sensor-3-696f64b7c5      Created pod: sensor-3-696f64b7c5-gvzcw
+55m         Normal    SuccessfulCreate    replicaset/sensor-1-65b9ffbb9f      Created pod: sensor-1-65b9ffbb9f-jq2fk
+55m         Normal    SuccessfulCreate    replicaset/coordinator-54f4d74c95   Created pod: coordinator-54f4d74c95-8hw67
+55m         Normal    ScalingReplicaSet   deployment/coordinator              (combined from similar events): Scaled up replica set coordinator-54f4d74c95 from 0 to 1
+55m         Normal    Pulled              pod/coordinator-84866686cf-79lrm    Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+55m         Normal    Created             pod/coordinator-84866686cf-79lrm    Container created
+55m         Normal    Started             pod/coordinator-84866686cf-79lrm    Container started
+55m         Normal    Pulled              pod/coordinator-54f4d74c95-8hw67    Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+55m         Normal    Started             pod/sensor-3-696f64b7c5-gvzcw       Container started
+55m         Normal    Created             pod/sensor-3-696f64b7c5-gvzcw       Container created
+55m         Normal    Pulled              pod/sensor-3-696f64b7c5-gvzcw       Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+55m         Normal    Started             pod/sensor-1-65b9ffbb9f-jq2fk       Container started
+55m         Normal    Created             pod/sensor-2-6c548fd8c9-vb9gx       Container created
+55m         Normal    Created             pod/coordinator-54f4d74c95-8hw67    Container created
+55m         Normal    Pulled              pod/sensor-2-6c548fd8c9-vb9gx       Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+55m         Normal    Created             pod/sensor-1-65b9ffbb9f-jq2fk       Container created
+55m         Normal    Pulled              pod/sensor-1-65b9ffbb9f-jq2fk       Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+55m         Normal    Started             pod/coordinator-54f4d74c95-8hw67    Container started
+55m         Normal    Started             pod/sensor-2-6c548fd8c9-vb9gx       Container started
+55m         Warning   Unhealthy           pod/sensor-1-7bf885654b-jl7hx       Readiness probe failed: HTTP probe failed with statuscode: 503
+55m         Warning   Unhealthy           pod/sensor-3-9f656cbc8-jn59t        Readiness probe failed: HTTP probe failed with statuscode: 503
+55m         Warning   Unhealthy           pod/sensor-1-65b9ffbb9f-jq2fk       Readiness probe failed: HTTP probe failed with statuscode: 503
+55m         Warning   Unhealthy           pod/sensor-3-696f64b7c5-gvzcw       Readiness probe failed: HTTP probe failed with statuscode: 503
+55m         Warning   Unhealthy           pod/sensor-2-5667bb6d78-ft5hw       Readiness probe failed: HTTP probe failed with statuscode: 503
+55m         Normal    Killing             pod/sensor-1-7bf885654b-jl7hx       Stopping container agent
+55m         Normal    ScalingReplicaSet   deployment/sensor-1                 (combined from similar events): Scaled down replica set sensor-1-7bf885654b from 1 to 0
+55m         Normal    SuccessfulDelete    replicaset/sensor-1-7bf885654b      Deleted pod: sensor-1-7bf885654b-jl7hx
+55m         Warning   Unhealthy           pod/coordinator-84866686cf-79lrm    Readiness probe failed: HTTP probe failed with statuscode: 503
+55m         Normal    SuccessfulDelete    replicaset/sensor-2-5667bb6d78      Deleted pod: sensor-2-5667bb6d78-ft5hw
+55m         Normal    Killing             pod/coordinator-84866686cf-79lrm    Stopping container agent
+55m         Normal    SuccessfulDelete    replicaset/coordinator-84866686cf   Deleted pod: coordinator-84866686cf-79lrm
+55m         Normal    Killing             pod/sensor-2-5667bb6d78-ft5hw       Stopping container agent
+55m         Normal    Killing             pod/sensor-3-9f656cbc8-jn59t        Stopping container agent
+55m         Normal    ScalingReplicaSet   deployment/sensor-2                 (combined from similar events): Scaled down replica set sensor-2-5667bb6d78 from 1 to 0
+55m         Normal    ScalingReplicaSet   deployment/coordinator              Scaled down replica set coordinator-84866686cf from 1 to 0
+55m         Normal    SuccessfulDelete    replicaset/sensor-3-9f656cbc8       Deleted pod: sensor-3-9f656cbc8-jn59t
+55m         Normal    ScalingReplicaSet   deployment/sensor-3                 (combined from similar events): Scaled down replica set sensor-3-9f656cbc8 from 1 to 0
+55m         Warning   Unhealthy           pod/sensor-2-5667bb6d78-ft5hw       Readiness probe failed: Get "http://10.42.0.189:8080/readyz": dial tcp 10.42.0.189:8080: connect: connection refused
+55m         Warning   Unhealthy           pod/sensor-1-7bf885654b-jl7hx       Readiness probe failed: Get "http://10.42.0.190:8080/readyz": dial tcp 10.42.0.190:8080: connect: connection refused
+55m         Warning   Unhealthy           pod/sensor-3-9f656cbc8-jn59t        Readiness probe failed: Get "http://10.42.0.191:8080/readyz": read tcp 10.42.0.1:51208->10.42.0.191:8080: read: connection reset by peer
+22s         Normal    SuccessfulCreate    replicaset/sensor-1-c9c85f5b4       Created pod: sensor-1-c9c85f5b4-xxchm
+22s         Normal    SuccessfulCreate    replicaset/sensor-2-57dc4fcfb       Created pod: sensor-2-57dc4fcfb-qppkz
+22s         Normal    ScalingReplicaSet   deployment/sensor-3                 Scaled up replica set sensor-3-5f649b446d from 0 to 1
+22s         Normal    ScalingReplicaSet   deployment/coordinator              Scaled up replica set coordinator-84d875dd84 from 0 to 1
+22s         Normal    SuccessfulCreate    replicaset/coordinator-84d875dd84   Created pod: coordinator-84d875dd84-hlzn6
+22s         Normal    SuccessfulCreate    replicaset/sensor-3-5f649b446d      Created pod: sensor-3-5f649b446d-7bjq5
+22s         Normal    ScalingReplicaSet   deployment/sensor-2                 Scaled up replica set sensor-2-57dc4fcfb from 0 to 1
+22s         Normal    ScalingReplicaSet   deployment/sensor-1                 Scaled up replica set sensor-1-c9c85f5b4 from 0 to 1
+20s         Normal    Created             pod/sensor-2-57dc4fcfb-qppkz        Container created
+20s         Normal    Pulled              pod/sensor-2-57dc4fcfb-qppkz        Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+19s         Normal    Pulled              pod/sensor-3-5f649b446d-7bjq5       Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+19s         Normal    Created             pod/sensor-1-c9c85f5b4-xxchm        Container created
+19s         Normal    Created             pod/sensor-3-5f649b446d-7bjq5       Container created
+19s         Normal    Started             pod/sensor-3-5f649b446d-7bjq5       Container started
+19s         Normal    Started             pod/sensor-2-57dc4fcfb-qppkz        Container started
+19s         Normal    Pulled              pod/sensor-1-c9c85f5b4-xxchm        Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+19s         Normal    Pulled              pod/coordinator-84d875dd84-hlzn6    Container image "edge-agent:1.5" already present on machine and can be accessed by the pod
+19s         Normal    Created             pod/coordinator-84d875dd84-hlzn6    Container created
+19s         Normal    Started             pod/coordinator-84d875dd84-hlzn6    Container started
+19s         Normal    Started             pod/sensor-1-c9c85f5b4-xxchm        Container started
+12s         Warning   Unhealthy           pod/sensor-2-6c548fd8c9-vb9gx       Readiness probe failed: HTTP probe failed with statuscode: 503
+8s          Warning   Unhealthy           pod/coordinator-84d875dd84-hlzn6    Readiness probe failed: HTTP probe failed with statuscode: 503
+8s          Warning   Unhealthy           pod/sensor-2-57dc4fcfb-qppkz        Readiness probe failed: HTTP probe failed with statuscode: 503
+8s          Normal    SuccessfulDelete    replicaset/sensor-3-696f64b7c5      Deleted pod: sensor-3-696f64b7c5-gvzcw
+8s          Normal    ScalingReplicaSet   deployment/sensor-3                 Scaled down replica set sensor-3-696f64b7c5 from 1 to 0
+8s          Normal    Killing             pod/sensor-1-65b9ffbb9f-jq2fk       Stopping container agent
+8s          Normal    SuccessfulDelete    replicaset/sensor-1-65b9ffbb9f      Deleted pod: sensor-1-65b9ffbb9f-jq2fk
+8s          Normal    Killing             pod/sensor-3-696f64b7c5-gvzcw       Stopping container agent
+8s          Normal    ScalingReplicaSet   deployment/sensor-1                 Scaled down replica set sensor-1-65b9ffbb9f from 1 to 0
+7s          Warning   Unhealthy           pod/sensor-3-696f64b7c5-gvzcw       Readiness probe failed: Get "http://10.42.0.194:8080/readyz": dial tcp 10.42.0.194:8080: connect: connection refused
+7s          Warning   Unhealthy           pod/coordinator-54f4d74c95-8hw67    Readiness probe failed: HTTP probe failed with statuscode: 503
+3s          Normal    ScalingReplicaSet   deployment/coordinator              Scaled down replica set coordinator-54f4d74c95 from 1 to 0
+3s          Normal    SuccessfulDelete    replicaset/sensor-2-6c548fd8c9      Deleted pod: sensor-2-6c548fd8c9-vb9gx
+3s          Normal    ScalingReplicaSet   deployment/sensor-2                 Scaled down replica set sensor-2-6c548fd8c9 from 1 to 0
+3s          Normal    Killing             pod/coordinator-54f4d74c95-8hw67    Stopping container agent
+3s          Normal    Killing             pod/sensor-2-6c548fd8c9-vb9gx       Stopping container agent
+3s          Normal    SuccessfulDelete    replicaset/coordinator-54f4d74c95   Deleted pod: coordinator-54f4d74c95-8hw67
+2s          Warning   Unhealthy           pod/sensor-2-6c548fd8c9-vb9gx       Readiness probe failed: Get "http://10.42.0.196:8080/readyz": dial tcp 10.42.0.196:8080: connect: connection refused
+2s          Warning   Unhealthy           pod/coordinator-54f4d74c95-8hw67    Readiness probe failed: Get "http://10.42.0.195:8080/readyz": dial tcp 10.42.0.195:8080: connect: connection refused
