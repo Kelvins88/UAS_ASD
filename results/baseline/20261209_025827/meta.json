@@ -1,0 +1,82 @@
+[
+ {
+  "tag": "adaptive_run1",
+  "mode": "adaptive",
+  "run": 1,
+  "start": "2026-12-09T02:58:52+07:00",
+  "end": "2026-12-09T03:02:22+07:00",
+  "dur_s": 210,
+  "msgs": 876,
+  "episodes_per_sensor": [
+   3,
+   3,
+   3
+  ],
+  "valid": true,
+  "config": {
+   "ANOMALY_TEMP_C": "35",
+   "coordinator": 1
+  },
+  "file": "adaptive_run1.jsonl"
+ },
+ {
+  "tag": "static_low_run1",
+  "mode": "static_low",
+  "run": 1,
+  "start": "2026-12-09T03:02:49+07:00",
+  "end": "2026-12-09T03:06:19+07:00",
+  "dur_s": 210,
+  "msgs": 888,
+  "episodes_per_sensor": [
+   3,
+   3,
+   3
+  ],
+  "valid": true,
+  "config": {
+   "ANOMALY_TEMP_C": "99",
+   "coordinator": 1
+  },
+  "file": "static_low_run1.jsonl"
+ },
+ {
+  "tag": "local_only_run1",
+  "mode": "local_only",
+  "run": 1,
+  "start": "2026-12-09T03:06:43+07:00",
+  "end": "2026-12-09T03:10:13+07:00",
+  "dur_s": 210,
+  "msgs": 324,
+  "episodes_per_sensor": [
+   3,
+   3,
+   3
+  ],
+  "valid": true,
+  "config": {
+   "ANOMALY_TEMP_C": "35",
+   "coordinator": 0
+  },
+  "file": "local_only_run1.jsonl"
+ },
+ {
+  "tag": "adaptive_run2",
+  "mode": "adaptive",
+  "run": 2,
+  "start": "2026-12-09T03:10:36+07:00",
+  "end": "2026-12-09T03:14:06+07:00",
+  "dur_s": 210,
+  "msgs": 581,
+  "episodes_per_sensor": [
+   3,
+   3,
+   3
+  ],
+  "valid": true,
+  "config": {
+   "ANOMALY_TEMP_C": "35",
+   "coordinator": 1
+  },
+  "file": "adaptive_run2.jsonl"
+ }
+]
