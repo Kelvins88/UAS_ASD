@@ -167,27 +167,41 @@ def run_sensor():
 
 def run_coordinator():
     global tick
-    nodes, lat = {}, deque(maxlen=500)
+    nodes, lat, mttrs = {}, deque(maxlen=500), []
     lock = threading.Lock()
+    STALE_S = float(os.environ.get("STALE_TELEMETRY_S", "5"))
+    GRACE_S = float(os.environ.get("RECONNECT_GRACE_S", "10"))
+    br = {"up": False, "down_at": None, "grace_until": 0.0, "outages": []}
 
     def node(a):
-        return nodes.setdefault(a, {"last_seq": None, "rx": 0, "lost": 0, "hb": 0.0,
-                                    "down_since": None, "high": False, "last_cmd": 0.0})
+        return nodes.setdefault(a, {"last_seq": None, "rx": 0, "lost": 0, "stale": 0,
+                                    "hb": 0.0, "down_since": None, "high": False,
+                                    "last_cmd": 0.0, "ep_t": 0, "ep_ok": 0,
+                                    "base_t": 0, "base_ok": 0})
 
     def on_tel(topic, d):
         a = topic.split("/")[2]
+        if a == AGENT_ID or "temp_c" not in d:
+            return
         with lock:
             n = node(a)
             if n["last_seq"] is not None:
                 if d["seq"] > n["last_seq"]:
                     n["lost"] += d["seq"] - n["last_seq"] - 1
-                else:
+                else:  # agen restart: seq & counter episode mulai dari 0 lagi
                     log("agent_restart_detected", peer=a)
+                    n["base_t"] += n["ep_t"]
+                    n["base_ok"] += n["ep_ok"]
             n["last_seq"], n["rx"] = d["seq"], n["rx"] + 1
+            n["ep_t"], n["ep_ok"] = d.get("ep_total", 0), d.get("ep_ok", 0)
+            if time.time() - d["ts"] > STALE_S:   # backlog setelah broker pulih: jangan diputuskan
+                n["stale"] += 1
+                return
             hot = d["temp_c"] > ANOMALY_TEMP
             changed = hot != n["high"]
-            if (hot or changed) and (changed or time.time() - n["last_cmd"] > 5):
-                n["high"], n["last_cmd"] = hot, time.time()
+            mono = time.monotonic()
+            if (hot or changed) and (changed or mono - n["last_cmd"] > 5):
+                n["high"], n["last_cmd"] = hot, mono
                 rate = MAX_RATE if hot else DEFAULT_RATE
                 publish("cmd", {"action": "set_rate", "rate_hz": rate, "ttl_s": 15,
                                 "reason": "anomaly" if hot else "recovered"}, target=a)
@@ -200,34 +214,60 @@ def run_coordinator():
             return
         with lock:
             n = node(a)
+            mono = time.monotonic()
             if n["down_since"]:
-                log("agent_recovered", peer=a, mttr_s=round(time.time() - n["down_since"], 2))
+                m = round(mono - n["down_since"], 2)
+                mttrs.append(m)
+                log("agent_recovered", peer=a, mttr_s=m)
                 n["down_since"] = None
-            n["hb"] = time.time()
+            n["hb"] = mono
 
     handlers.extend([(T("+", "telemetry"), on_tel), (T("+", "status"), on_status)])
     log("coordinator_start", anomaly_temp=ANOMALY_TEMP)
-    last_report = time.time()
+    last_report = time.monotonic()
     while not stop.is_set():
-        now = tick = time.time()
+        tick = time.time()
+        mono = time.monotonic()
+        up = connected.is_set()
         with lock:
-            for a, n in nodes.items():
-                if n["hb"] and not n["down_since"] and now - n["hb"] > 3.0 / HB_HZ:
-                    n["down_since"] = n["hb"]
-                    log("agent_down", "WARN", peer=a)
-            if now - last_report >= 10 and nodes:
-                last_report = now
+            if up and not br["up"]:
+                if br["down_at"] is not None:
+                    dur = round(mono - br["down_at"], 1)
+                    br["outages"].append(dur)
+                    log("broker_recovered", outage_s=dur)
+                br["grace_until"] = mono + GRACE_S   # sensor butuh 1-5 s untuk reconnect
+                for n in nodes.values():
+                    if n["hb"] and not n["down_since"]:
+                        n["hb"] = mono
+            elif not up and br["up"]:
+                br["down_at"] = mono
+                log("broker_down", "WARN")
+            br["up"] = up
+            # gangguan broker != agen mati: deteksi agent_down hanya saat broker hidup
+            if up and mono > br["grace_until"]:
+                for a, n in nodes.items():
+                    if n["hb"] and not n["down_since"] and mono - n["hb"] > 3.0 / HB_HZ:
+                        n["down_since"] = n["hb"]
+                        log("agent_down", "WARN", peer=a)
+            if mono - last_report >= 10 and nodes:
+                last_report = mono
                 s = sorted(lat)
 
                 def pct(p):
                     return round(s[min(len(s) - 1, int(p * len(s)))], 1) if s else None
                 rx = sum(n["rx"] for n in nodes.values())
                 ls = sum(n["lost"] for n in nodes.values())
+                et = sum(n["base_t"] + n["ep_t"] for n in nodes.values())
+                eo = sum(n["base_ok"] + n["ep_ok"] for n in nodes.values())
                 log("metrics", agents=len(nodes), rx=rx, lost=ls,
                     loss_pct=round(100 * ls / max(1, rx + ls), 2),
-                    decision_p50_ms=pct(0.5), decision_p95_ms=pct(0.95))
+                    stale_skipped=sum(n["stale"] for n in nodes.values()),
+                    decision_p50_ms=pct(0.5), decision_p95_ms=pct(0.95), decisions=len(s),
+                    episodes=et, task_success_pct=round(100 * eo / et, 1) if et else None,
+                    mttr_n=len(mttrs),
+                    mttr_avg_s=round(sum(mttrs) / len(mttrs), 2) if mttrs else None,
+                    broker_outages_s=br["outages"])
         stop.wait(1.0)
-
 
 def shutdown(*_):
     log("sigterm")
