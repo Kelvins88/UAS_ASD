@@ -5,7 +5,7 @@ dijalankan di k3s pada Raspberry Pi (arm64, satu node). Sensor menaikkan laju sa
 (otonomi lokal), koordinator memerintahkan laju lebih tinggi, dan semua keputusan terjadi di edge.
 
 - Anggota: `KelvinLetsen-160423109`, `WilsonPirono-160423065`, `Ramadhani Setiawan-160424153`, `Umar Faaruq-160424155`, `Daner Rifaldo Rayhan Wahyudi-160424148`
-- Link Video : `https://drive.google.com/drive/folders/1BFsLrWfN_ZVDMBd08HEam-iFcVoXBpvX?usp=sharing`
+- Link Laporan & Video : `https://drive.google.com/drive/folders/1BFsLrWfN_ZVDMBd08HEam-iFcVoXBpvX?usp=sharing`
 ## Struktur repo
 
 | Folder | Isi |
