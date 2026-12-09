@@ -82,3 +82,6 @@ python scripts/baseline_analyze.py results/baseline/<stempel>
 # 15. (Opsional) bersihkan
 kubectl delete namespace kl4
 ```
+
+link Log Pengguan AI :
+https://claude.ai/share/fe25fddb-c9e1-4546-9da6-1633021eaa98
